@@ -75,16 +75,16 @@ TABLE_EXISTS: t.Final[str] = """--sql
 """
 
 MISSING_MIGRATIONS: t.Final[str] = """--sql
-  with "_f" as (select unnest(%(files)s::text[]) as "name")
   select
     %(package)s as "package",
     "_f"."name"
-  from "_f"
+  from unnest(%(files)s::text[]) with ordinality as "_f" ("name", "position")
   left join {namespace}."_migration" as "_m"
     on "_m"."package" = %(package)s
       and "_m"."name" = "_f"."name"
       and "_m"."reverted_at" is null
-  where "_m"."name" is null;
+  where "_m"."name" is null
+  order by "_f"."position";
 """
 
 
